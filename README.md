@@ -2,6 +2,14 @@
 
 「吉他很 OK」微信小程序配套的 [Claude Code](https://claude.com/claude-code) skill。每个 skill 放在 `skills/<名称>/` 下。
 
+## 小程序
+
+微信扫码打开「吉他很 OK」：在手机上弹吉他，配上鼓机和贝斯，导入曲谱自弹自唱。
+
+<img src="assets/miniprogram-qrcode.jpg" width="200" alt="吉他很 OK 小程序码">
+
+## Skill
+
 | Skill | 用途 |
 |---|---|
 | [`guitar-ok-song`](skills/guitar-ok-song/SKILL.md) | 把你提供的带和弦歌词（文本、截图、PDF、.txt）或原创歌曲，转换成小程序「歌曲弹唱」可以直接导入的 `#吉他很OK曲谱 v1` 文本，并用小程序自己的解析器校验 |
