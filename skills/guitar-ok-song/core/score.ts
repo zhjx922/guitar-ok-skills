@@ -2,7 +2,7 @@ import { bassNote, getChord, TUNING } from './chords'
 import { RHYTHMS, Section } from './rhythms'
 import { normalizeChord, parseSong, sectionOf, Song, SongMark, ParseResult } from './song'
 
-export const VERSION = '2.0.0'
+export const VERSION = '2.0.1'
 export const HEADER = '#吉他很OK曲谱 v2'
 export const PPQ = 480
 export const LIMITS = { chars: 1500000, bars: 1024, notes: 50000, changes: 4096 }
@@ -57,6 +57,10 @@ export interface Played {
   string?: number
   fret?: number
   symbol?: string
+  // Only the first string carries a display symbol. Every string needs
+  // the playing technique and the original stroke time, even after a seek.
+  stroke?: Stroke
+  strokeTime?: number
 }
 export interface Measure {
   tick: number
@@ -243,7 +247,7 @@ export function compileScore(spec: ScoreSpec): { song: Song; warnings: string[] 
       pattern = spec.patterns[line.pattern]
     }
     const chordAt = (at: number) => song.steps[floorIndex(score.starts, bar.tick + at, x => x)].name
-    const emit = (e: Note, track: number, pitch: number, slot: number, velocity: number, str?: number, fret?: number, symbol?: string) => {
+    const emit = (e: Note, track: number, pitch: number, slot: number, velocity: number, str?: number, fret?: number, symbol?: string, strokeTime?: number) => {
       const tick = bar.tick + e.at, endTick = tick + (e.dur ?? Math.min(120, bar.ticks - e.at))
       assert(endTick <= score.ticks, here + ' 延音超过全曲长度')
       assert(score.events.length < LIMITS.notes, '曲谱音符数量超过 50000')
@@ -252,7 +256,8 @@ export function compileScore(spec: ScoreSpec): { song: Song; warnings: string[] 
         reserved.push(str)
         occupied.set(tick,reserved)
       }
-      score.events.push({ tick, endTick, time: timeAt(score,tick), end: timeAt(score,endTick), track, slot, pitch, velocity, string: str, fret, symbol })
+      score.events.push({ tick, endTick, time: timeAt(score,tick), end: timeAt(score,endTick), track, slot, pitch, velocity, string: str, fret, symbol,
+        ...(e.stroke ? { stroke: e.stroke, strokeTime } : {}) })
     }
     for (const key of voices) {
       const given = line[key] === undefined ? pattern[key] : line[key]
@@ -317,10 +322,11 @@ export function compileScore(spec: ScoreSpec): { song: Song; warnings: string[] 
           if (e.stroke === 'r') indices = indices.slice(0,1)
           if (e.stroke === 'u') indices.reverse()
           // Roll notes in score time so MIDI and both playback paths share the gesture.
+          const strokeTime = timeAt(score,bar.tick + e.at)
           indices.forEach((s,j) => {
             const delay = Math.min(j * 7, Math.floor((e.dur! - 1) * j / 6), bar.ticks - e.at - 1)
             const dur = e.stroke === 'x' ? Math.min(e.dur! - delay, 48) : e.dur! - delay
-            emit({ at: e.at + delay, dur }, track, TUNING[s]+frets[s]+capo, s, v, 6-s, frets[s], j === 0 ? symbols[e.stroke!] : '')
+            emit({ at: e.at + delay, dur, stroke: e.stroke }, track, TUNING[s]+frets[s]+capo, s, v, 6-s, frets[s], j === 0 ? symbols[e.stroke!] : '', strokeTime)
           })
         } else {
           let pitch = e.pitch, str = e.string, fret = e.fret

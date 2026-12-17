@@ -123,3 +123,15 @@ test('rhythm distinguishes melody timing, accompaniment and holds across a meter
   assert.equal(melody.source,'未写入')
   assert.deepEqual(melody.parts.melody.events.map(e=>e.at),[0,160,320,480,960,1440])
 })
+
+test('muted rolls carry articulation on all strings without multiplying rhythm symbols',()=>{
+  const score = music({...example, bars:[{chords:'G', guitar:[
+    {at:480,dur:120,stroke:'x'}, {at:720,dur:48,string:3,fret:0}
+  ]}]}).score
+  const events = score.events.filter(e=>e.track===0)
+  assert.equal(events.length,7)
+  const muted = events.slice(0,6)
+  assert.ok(muted.every(n=>n.stroke==='x' && n.strokeTime===muted[0].time && n.endTick-n.tick===48))
+  assert.equal(muted.filter(e=>e.symbol==='×').length,1)
+  assert.equal(events[6].stroke,undefined)
+})

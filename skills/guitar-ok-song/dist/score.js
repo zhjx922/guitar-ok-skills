@@ -12,7 +12,7 @@ exports.compileScore = compileScore;
 const chords_1 = require("./chords");
 const rhythms_1 = require("./rhythms");
 const song_1 = require("./song");
-exports.VERSION = '2.0.0';
+exports.VERSION = '2.0.1';
 exports.HEADER = '#吉他很OK曲谱 v2';
 exports.PPQ = 480;
 exports.LIMITS = { chars: 1500000, bars: 1024, notes: 50000, changes: 4096 };
@@ -195,7 +195,7 @@ function compileScore(spec) {
             pattern = spec.patterns[line.pattern];
         }
         const chordAt = (at) => song.steps[floorIndex(score.starts, bar.tick + at, x => x)].name;
-        const emit = (e, track, pitch, slot, velocity, str, fret, symbol) => {
+        const emit = (e, track, pitch, slot, velocity, str, fret, symbol, strokeTime) => {
             const tick = bar.tick + e.at, endTick = tick + (e.dur ?? Math.min(120, bar.ticks - e.at));
             assert(endTick <= score.ticks, here + ' 延音超过全曲长度');
             assert(score.events.length < exports.LIMITS.notes, '曲谱音符数量超过 50000');
@@ -204,7 +204,8 @@ function compileScore(spec) {
                 reserved.push(str);
                 occupied.set(tick, reserved);
             }
-            score.events.push({ tick, endTick, time: timeAt(score, tick), end: timeAt(score, endTick), track, slot, pitch, velocity, string: str, fret, symbol });
+            score.events.push({ tick, endTick, time: timeAt(score, tick), end: timeAt(score, endTick), track, slot, pitch, velocity, string: str, fret, symbol,
+                ...(e.stroke ? { stroke: e.stroke, strokeTime } : {}) });
         };
         for (const key of voices) {
             const given = line[key] === undefined ? pattern[key] : line[key];
@@ -281,10 +282,11 @@ function compileScore(spec) {
                     if (e.stroke === 'u')
                         indices.reverse();
                     // Roll notes in score time so MIDI and both playback paths share the gesture.
+                    const strokeTime = timeAt(score, bar.tick + e.at);
                     indices.forEach((s, j) => {
                         const delay = Math.min(j * 7, Math.floor((e.dur - 1) * j / 6), bar.ticks - e.at - 1);
                         const dur = e.stroke === 'x' ? Math.min(e.dur - delay, 48) : e.dur - delay;
-                        emit({ at: e.at + delay, dur }, track, chords_1.TUNING[s] + frets[s] + capo, s, v, 6 - s, frets[s], j === 0 ? symbols[e.stroke] : '');
+                        emit({ at: e.at + delay, dur, stroke: e.stroke }, track, chords_1.TUNING[s] + frets[s] + capo, s, v, 6 - s, frets[s], j === 0 ? symbols[e.stroke] : '', strokeTime);
                     });
                 }
                 else {
