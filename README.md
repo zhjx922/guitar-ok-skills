@@ -1,43 +1,46 @@
-# guitar-ok-skills
+# 吉他很 OK · AI 制谱工具箱
 
-「吉他很 OK」微信小程序配套的 [Claude Code](https://claude.com/claude-code) skill。每个 skill 放在 `skills/<名称>/` 下。
+把你的谱面或 MIDI 整理成可演奏曲谱、多轨 MIDI 与练习包。手机是可选的离线播放器。制作端只需 Node.js 20 及以上，无需克隆小程序项目或安装运行时依赖。
 
-## 小程序
+<img src="assets/miniprogram-qrcode.jpg" width="160" alt="吉他很 OK 小程序码">
 
-微信扫码打开「吉他很 OK」：在手机上弹吉他，配上鼓机和贝斯，导入曲谱自弹自唱。
+v2 逐音曲谱需要新版播放器，使用前请确认手机端版本。v1 弹唱谱仍可使用。
 
-<img src="assets/miniprogram-qrcode.jpg" width="200" alt="吉他很 OK 小程序码">
+## 先试一首原创作品
 
-## Skill
+从本仓库根目录执行。脚本只在指定目录创建新文件，已有成果保留。
 
-| Skill | 用途 |
+```sh
+node skills/guitar-ok-song/references/demo.cjs > 风.json
+node skills/guitar-ok-song/scripts/ok.cjs pack 风.json 练习包
+node skills/guitar-ok-song/scripts/ok.cjs pack skills/guitar-ok-song/references/river.jianpu 简谱示例
+node skills/guitar-ok-song/scripts/ok.cjs rhythm skills/guitar-ok-song/references/river.tab
+node skills/guitar-ok-song/scripts/ok.cjs arrange skills/guitar-ok-song/references/example.txt 轻柔版.txt quiet
+node skills/guitar-ok-song/scripts/check_song.cjs 练习包/*.txt 练习包/*.mid
+node --test tests/*.test.cjs
+```
+
+把完整谱 .txt 发到文件传输助手或复制全文，在小程序「歌曲」导入。MIDI 可以独立交给音乐软件。练习版、七天计划、制谱报告单独使用。
+
+## 接入助手
+
+保持八个文件夹相邻，公共命令与规范在 guitar-ok-song 里。将本仓库的 skills 目录链接为目标项目的 .claude/skills 和 .agents/skills。如果目标已有目录，逐个链接下方八个文件夹，保留其它技能。重新打开项目会话后即可通过名称或自然语言使用。
+
+| 技能 | 用途 |
 |---|---|
-| [`guitar-ok-song`](skills/guitar-ok-song/SKILL.md) | 把你提供的带和弦歌词（文本、截图、PDF、.txt）或原创歌曲，转换成小程序「歌曲弹唱」可以直接导入的 `#吉他很OK曲谱 v1` 文本，并用小程序自己的解析器校验 |
+| [guitar-ok-song](skills/guitar-ok-song/SKILL.md) | 图片、PDF、和弦歌词、简谱、六线谱或 MIDI 转整曲 |
+| [guitar-ok-rhythm](skills/guitar-ok-rhythm/SKILL.md) | 逐拍节奏、扫弦方向、重音与分解 |
+| [guitar-ok-arrange](skills/guitar-ok-arrange/SKILL.md) | 和弦、吉他、鼓、贝斯与段落编配 |
+| [guitar-ok-melody](skills/guitar-ok-melody/SKILL.md) | 旋律录入、弦品转换与按需原创 |
+| [guitar-ok-transpose](skills/guitar-ok-transpose/SKILL.md) | 移调、夹位和简化指法 |
+| [guitar-ok-practice](skills/guitar-ok-practice/SKILL.md) | 难点定位、慢练版和每天的练习任务 |
+| [guitar-ok-midi](skills/guitar-ok-midi/SKILL.md) | 标准 MIDI 0/1 导入和 1 型导出 |
+| [guitar-ok-check](skills/guitar-ok-check/SKILL.md) | 格式、节拍和可演奏性复核 |
 
-## 接到小程序项目
+视觉识谱由支持图片或 PDF 的 AI 助手完成。命令行处理已录入的 JSON、文本谱和 MIDI。可直接处理[数字简谱](skills/guitar-ok-song/references/river.jianpu)和[六线谱](skills/guitar-ok-song/references/river.tab)示例中的写法。遇到无法确定的曲谱记号或 MIDI 乐器分配，注明小节并人工复核。处理用户提供的材料和原创内容。无旋律谱时只配伴奏，原创旋律需要单独提出。
 
-把仓库克隆到本地，再把小程序项目的 `.claude/skills` 软链到仓库的 `skills/`：
+## 开发
 
-```bash
-git clone https://github.com/zhjx922/guitar-ok-skills.git ~/WeChatProjects/guitar-ok-skills
-cd <小程序项目根目录>
-ln -s ~/WeChatProjects/guitar-ok-skills/skills .claude/skills
-```
+[逐音协议和 CLI](skills/guitar-ok-song/references/v2.md) · [v1 格式](skills/guitar-ok-song/references/format.md)。修改公共核心时在本仓库运行 npm install 和 npm run build，提交 core 与 dist 的对应版本。发布前在小程序目录运行 node tools/sync_score.cjs --write，复查锁文件和测试结果。普通使用直接运行仓库内 dist。
 
-两边改的是同一份文件，在仓库里提交、推送即可。
-
-校验脚本会用到小程序的源码和 TypeScript，所以要在小程序项目根目录运行，并先执行过 `npm ci`：
-
-```bash
-node .claude/skills/guitar-ok-song/scripts/check_song.cjs songs/<歌名>.txt
-```
-
-在其他目录运行时，用环境变量 `GUITAR_OK_ROOT` 指定小程序项目根目录。
-
-## 版权边界
-
-仓库只包含转换规则、格式说明、校验脚本和一首原创示例歌，不包含任何受版权保护的歌词或和弦谱。skill 只转换用户自己提供的曲谱，不会凭记忆补全歌词。
-
-## License
-
-[MIT](LICENSE)
+MIT License

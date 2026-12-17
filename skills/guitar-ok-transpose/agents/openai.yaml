@@ -1,0 +1,4 @@
+interface:
+  display_name: "吉他很 OK · 移调与简化"
+  short_description: "按歌手音域移调，推荐变调夹位置、简化和弦与容易按的吉他指法。"
+  default_prompt: "使用 $guitar-ok-transpose，保持实音并减少这首歌的横按，解释变调夹建议。"

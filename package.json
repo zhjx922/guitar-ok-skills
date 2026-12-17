@@ -1,0 +1,11 @@
+{
+  "name": "guitar-ok-skills",
+  "version": "2.0.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc --target es2020 --module commonjs --strict --noUnusedLocals --outDir skills/guitar-ok-song/dist skills/guitar-ok-song/core/*.ts",
+    "test": "node --test tests/*.test.cjs"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}

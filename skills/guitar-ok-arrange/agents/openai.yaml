@@ -1,0 +1,4 @@
+interface:
+  display_name: "吉他很 OK · 伴奏编配"
+  short_description: "给和弦歌词编配可播放的分段吉他、鼓和贝斯，保留已有旋律与休止。"
+  default_prompt: "使用 $guitar-ok-arrange，为这份和弦谱创作主歌分解、副歌扫弦的乐队伴奏。"

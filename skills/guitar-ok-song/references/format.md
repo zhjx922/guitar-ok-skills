@@ -1,6 +1,6 @@
 # 「吉他很OK曲谱 v1」格式
 
-实现以 `miniprogram/music/song.ts` 的 `parseSong` 为准，本文件需要与它保持一致。
+实现以 [共享核心](../core/song.ts) 的 `parseSong` 为准，本文件需要与它保持一致。
 
 ## 结构
 

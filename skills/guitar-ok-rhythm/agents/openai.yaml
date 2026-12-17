@@ -1,0 +1,4 @@
+interface:
+  display_name: "吉他很 OK · 节奏识别"
+  short_description: "从谱图、六线谱或 MIDI 读出拍号、重音、分解指法和分段扫弦。"
+  default_prompt: "使用 $guitar-ok-rhythm，按段分析我给的谱面并生成能演奏的右手节奏。"

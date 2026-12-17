@@ -1,0 +1,4 @@
+interface:
+  display_name: "吉他很 OK · 整曲制谱"
+  short_description: "把谱面、和弦歌词或 MIDI 整理成逐音曲谱、多轨 MIDI 和练习包。"
+  default_prompt: "使用 $guitar-ok-song，把我附上的曲谱制成可试听的完整练习包。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "吉他很 OK · 曲谱校验"
+  short_description: "检查吉他很 OK 曲谱的格式、节拍、错音和可演奏性，定位到小节与音符。"
+  default_prompt: "使用 $guitar-ok-check，检查这份曲谱的时值、和弦、指法和可演奏性。"

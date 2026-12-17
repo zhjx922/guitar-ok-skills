@@ -1,0 +1,4 @@
+interface:
+  display_name: "吉他很 OK · 分段练习"
+  short_description: "根据歌曲难点制作慢速简化曲谱、重点小节、分段循环和七天练习计划。"
+  default_prompt: "使用 $guitar-ok-practice，给我安排每天十五分钟的分段练习，并生成练习版。"

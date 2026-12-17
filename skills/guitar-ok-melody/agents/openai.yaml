@@ -1,0 +1,4 @@
+interface:
+  display_name: "吉他很 OK · 旋律转谱"
+  short_description: "将简谱或六线谱转换为准确实音、时值与吉他弦品，仅按明确要求原创。"
+  default_prompt: "使用 $guitar-ok-melody，把这段简谱逐音转成吉他六线谱和可导入曲谱。"

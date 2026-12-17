@@ -1,0 +1,4 @@
+interface:
+  display_name: "吉他很 OK · MIDI 转换"
+  short_description: "把标准 MIDI 分轨导入吉他很 OK，或将逐音曲谱导出成通用多轨 MIDI。"
+  default_prompt: "使用 $guitar-ok-midi，识别这份 MIDI 的四个声部并导入，列出映射依据。"
